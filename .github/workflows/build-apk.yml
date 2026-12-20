@@ -1,3 +1,4 @@
+
 name: Compilar Rotina Lombar
 
 on:
@@ -6,8 +7,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Obter projeto
+        uses: actions/checkout@v4
 
       - name: Preparar Java
         uses: actions/setup-java@v4
@@ -15,11 +18,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Preparar Android
+      - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: 'platforms;android-35 build-tools;35.0.0'
 
-      - name: Instalar SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Extrair projeto
         run: unzip -o RotinaLombar-Projeto-Android.zip -d .
@@ -32,3 +40,5 @@ jobs:
         with:
           name: RotinaLombar-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+          
