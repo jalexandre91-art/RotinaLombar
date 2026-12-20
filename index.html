@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#183b35">
+<title>Rotina Lombar</title>
+<style>
+:root{--ink:#172b28;--muted:#60716c;--bg:#f3f6f2;--card:#fff;--line:#dce5df;--green:#1f6b55;--soft:#e6f2eb;--amber:#fff3d8;--red:#9d342d}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#183b35;color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header .eyebrow{font-size:12px;opacity:.8;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:25px;margin:5px 0 4px} header p{margin:0;color:#d9e8e1;font-size:14px}
+main{max-width:720px;margin:auto;padding:14px 14px 42px}
+.nav{display:flex;gap:8px;align-items:center;margin:14px 0}
+.nav button,.btn{border:0;border-radius:12px;padding:10px 13px;background:var(--soft);color:var(--green);font-weight:650;font-size:14px}
+.nav input{min-width:0;flex:1;border:1px solid var(--line);border-radius:12px;padding:10px;background:white;font:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #17382b08}
+h2{font-size:18px;margin:0 0 10px} h3{font-size:15px;margin:0 0 4px}
+.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.progress{height:8px;background:#e8eee9;border-radius:99px;overflow:hidden;margin:10px 0 5px}.bar{height:100%;background:#39856b;width:0;transition:width .2s}
+.task{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-top:1px solid #edf1ed}
+.task:first-of-type{border-top:0}.task input{width:20px;height:20px;accent-color:var(--green);margin:2px 0 0}
+.task label{flex:1}.task strong{display:block;font-size:14px}.task small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.pill{font-size:11px;background:var(--soft);color:var(--green);border-radius:20px;padding:3px 8px;white-space:nowrap}
+.notice{background:var(--amber);border:1px solid #f0dfb6;border-radius:13px;padding:12px;font-size:13px}
+input[type=text],input[type=number],select{border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;min-width:0;background:white}
+.field{display:flex;gap:8px;margin:8px 0}.field input{flex:1}
+.supplement{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;align-items:center;margin:8px 0}
+.supplement input{width:100%;font-size:13px}
+.delete{border:0;background:#fbeceb;color:var(--red);border-radius:9px;padding:9px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{border:1px solid var(--line);border-radius:10px;background:white;padding:8px 2px;text-align:center;font-size:12px;color:var(--muted)}
+.day b{display:block;color:var(--ink);font-size:14px}.day.selected{background:var(--green);color:white;border-color:var(--green)}.day.selected b{color:white}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+button:focus,input:focus{outline:2px solid #8db9a5;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Plano pessoal · utilização offline</div>
+  <h1>Rotina Lombar</h1>
+  <p>Pequenos passos, consistência e recuperação progressiva.</p>
+</header>
+<main>
+  <div class="nav">
+    <button id="prev" aria-label="Dia anterior">‹</button>
+    <input id="date" type="date" aria-label="Escolher dia">
+    <button id="next" aria-label="Dia seguinte">›</button>
+    <button id="today">Hoje</button>
+  </div>
+  <section class="card">
+    <div class="row between"><div><h2 id="dayTitle">O teu dia</h2><div class="muted" id="dayType"></div></div><span class="pill" id="count">0/0 concluídas</span></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="muted" id="progressText">Marca cada tarefa quando estiver concluída.</div>
+  </section>
+  <section class="card">
+    <h2>Calendário desta semana</h2>
+    <div class="calendar" id="calendar"></div>
+    <p class="muted">Os dias ficam assinalados à medida que completas tarefas.</p>
+  </section>
+  <section class="card">
+    <h2>Exercícios e movimento</h2>
+    <p class="muted">Faz apenas movimentos confortáveis. Não forces a amplitude nem tentes “alongar através” da dor.</p>
+    <div id="exerciseList"></div>
+  </section>
+  <section class="card">
+    <h2>Hábitos diários</h2>
+    <div id="habitList"></div>
+  </section>
+  <section class="card">
+    <div class="row between"><h2>Suplementos / medicação</h2><span class="pill">Personalizável</span></div>
+    <p class="muted">Regista apenas produtos que já tenhas decidido tomar com um profissional de saúde. A aplicação não recomenda suplementos nem doses.</p>
+    <div id="suppList"></div>
+    <div class="field"><input id="suppName" type="text" placeholder="Nome do produto"><input id="suppDose" type="text" placeholder="Dose / hora"></div>
+    <button class="btn" id="addSupp">+ Adicionar à lista</button>
+  </section>
+  <section class="card">
+    <h2>Registo do dia</h2>
+    <label class="muted" for="pain">Dor hoje (0 = nenhuma, 10 = máxima)</label>
+    <div class="row" style="margin:7px 0 12px"><input id="pain" type="range" min="0" max="10" value="0" style="flex:1"><strong id="painValue">0/10</strong></div>
+    <label class="muted" for="notes">Notas: o que ajudou ou agravou?</label>
+    <textarea id="notes" rows="3" style="width:100%;margin-top:7px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit" placeholder="Ex.: caminhei 15 min; estar sentado agravou..."></textarea>
+    <p class="muted">O registo é guardado neste dispositivo.</p>
+  </section>
+  <section class="card">
+    <h2>Segurança primeiro</h2>
+    <div class="notice">Interrompe um exercício se aumentar claramente a dor, fizer a dor descer pela perna ou causar formigueiro/dormência. Se o agravamento persistir, reduz a atividade e contacta o fisioterapeuta ou médico.</div>
+    <p class="muted" style="margin-top:10px">Procura ajuda urgente se surgir fraqueza progressiva, dormência na zona genital/entrepernas, dificuldade em urinar ou perda de controlo da urina ou fezes. Como os sintomas já duram 3–6 meses, mantém acompanhamento clínico e leva o relatório da ressonância.</p>
+    <p class="muted">Este plano é um organizador de hábitos, não substitui avaliação nem prescrição individual. Não existe suplemento comprovado que faça uma protrusão discal regressar ao lugar.</p>
+  </section>
+  <footer>Funciona sem internet. Os dados ficam guardados no armazenamento local do navegador.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const STORE='rotinaLombar_v1';
+let selected=new Date(); selected.setHours(12,0,0,0);
+let data=JSON.parse(localStorage.getItem(STORE)||'{}');
+data.supplements=data.supplements||[];
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const fmt=d=>d.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
+const dow=d=>d.getDay();
+function plan(d){
+ const strength=[1,3,5].includes(dow(d));
+ const ex=[
+  {id:'walk',name:'Caminhada confortável',dose:'10–20 minutos em terreno plano; ritmo em que consigas conversar.',tag:'Diário'},
+  {id:'brace',name:'Ativação abdominal suave',dose:'5–8 repetições; respira normalmente e mantém a coluna confortável.',tag:'Suave'},
+ ];
+ if(strength){
+  ex.push({id:'bridge',name:'Ponte de glúteos (se tolerada)',dose:'1–2 séries de 6–8 repetições; não arqueies a lombar.',tag:'Força'});
+  ex.push({id:'bird',name:'Bird-dog (se tolerado)',dose:'1–2 séries de 5 repetições por lado; movimento curto e controlado.',tag:'Força'});
+ } else {
+  ex.push({id:'mobility',name:'Mobilidade confortável',dose:'2–3 minutos de movimentos suaves, sem flexão forçada nem torções.',tag:'Recuperação'});
+ }
+ return {type:strength?'Força leve + caminhada':'Movimento leve + caminhada',ex};
+}
+const habits=[
+ {id:'breaks',name:'Fiz pausas regulares quando estive sentado',desc:'Levanta-te e muda de posição regularmente, por exemplo a cada 30–45 min.'},
+ {id:'sleep',name:'Preparei uma posição confortável para dormir',desc:'Experimenta de lado com almofada entre os joelhos, se aliviar.'},
+ {id:'load',name:'Evitei cargas e movimentos que agravam a dor',desc:'Mantém objetos próximos do corpo e evita torções sob carga.'},
+ {id:'walkhabit',name:'Mantive-me ativo sem forçar',desc:'Movimento dentro da tolerância, sem insistir na dor.'}
+];
+function dayData(k){data.days=data.days||{};data.days[k]=data.days[k]||{done:{},pain:0,notes:''};return data.days[k]}
+function save(){localStorage.setItem(STORE,JSON.stringify(data))}
+function allTasks(d){return [...plan(d).ex.map(x=>'e_'+x.id),...habits.map(x=>'h_'+x.id),...data.supplements.map((x,i)=>'s_'+i)]}
+function render(){
+ const k=key(selected), dd=dayData(k), p=plan(selected);
+ $('date').value=k;$('dayTitle').textContent=fmt(selected);$('dayType').textContent=p.type;
+ $('exerciseList').innerHTML=p.ex.map(x=>task('e_'+x.id,x.name,x.dose,x.tag,dd)).join('');
+ $('habitList').innerHTML=habits.map(x=>task('h_'+x.id,x.name,x.desc,'Hábito',dd)).join('');
+ $('suppList').innerHTML=data.supplements.length?data.supplements.map((x,i)=>`<div class="task"><input type="checkbox" data-task="s_${i}" ${dd.done['s_'+i]?'checked':''}><label><strong>${esc(x.name)}</strong><small>${esc(x.dose||'Sem dose/hora indicada')}</small></label><button class="delete" data-delete="${i}" aria-label="Remover">×</button></div>`).join(''):'<p class="muted">Ainda não adicionaste nenhum produto.</p>';
+ $('pain').value=dd.pain||0;$('painValue').textContent=(dd.pain||0)+'/10';$('notes').value=dd.notes||'';
+ document.querySelectorAll('[data-task]').forEach(el=>el.addEventListener('change',()=>{dd.done[el.dataset.task]=el.checked;save();renderProgress();renderCalendar()}));
+ document.querySelectorAll('[data-delete]').forEach(el=>el.addEventListener('click',()=>{data.supplements.splice(Number(el.dataset.delete),1);save();render()}));
+ renderProgress();renderCalendar();save();
+}
+function task(id,name,desc,tag,dd){return `<div class="task"><input type="checkbox" data-task="${id}" ${dd.done[id]?'checked':''}><label><strong>${esc(name)}</strong><small>${esc(desc)}</small></label><span class="pill">${tag}</span></div>`}
+function renderProgress(){let dd=dayData(key(selected)),ids=allTasks(selected),n=ids.filter(x=>dd.done[x]).length,total=ids.length;$('count').textContent=`${n}/${total} concluídas`;$('bar').style.width=(total?100*n/total:0)+'%';$('progressText').textContent=n===total?'Dia concluído. Boa consistência!':'Marca as tarefas à medida que as concluis.'}
+function renderCalendar(){
+ const start=new Date(selected);start.setDate(start.getDate()-((start.getDay()+6)%7));
+ $('calendar').innerHTML=Array.from({length:7},(_,i)=>{let d=new Date(start);d.setDate(start.getDate()+i);let dd=dayData(key(d)),ids=allTasks(d),n=ids.filter(x=>dd.done[x]).length;return `<button class="day ${key(d)===key(selected)?'selected':''}" data-day="${key(d)}">${['2ª','3ª','4ª','5ª','6ª','Sáb','Dom'][i]}<b>${d.getDate()}</b>${n===ids.length&&n>0?'✓':''}</button>`}).join('');
+ document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selected=parse(b.dataset.day);render()});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('date').onchange=()=>{if($('date').value){selected=parse($('date').value);render()}};
+$('prev').onclick=()=>{selected.setDate(selected.getDate()-1);render()};
+$('next').onclick=()=>{selected.setDate(selected.getDate()+1);render()};
+$('today').onclick=()=>{selected=new Date();selected.setHours(12,0,0,0);render()};
+$('pain').oninput=()=>{$('painValue').textContent=$('pain').value+'/10';dayData(key(selected)).pain=Number($('pain').value);save()};
+$('notes').oninput=()=>{dayData(key(selected)).notes=$('notes').value;save()};
+$('addSupp').onclick=()=>{let name=$('suppName').value.trim(),dose=$('suppDose').value.trim();if(!name)return;data.supplements.push({name,dose});$('suppName').value='';$('suppDose').value='';save();render()};
+render();
+</script>
+</body></html>
